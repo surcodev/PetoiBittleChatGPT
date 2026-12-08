@@ -1,3 +1,4 @@
+import os
 import requests
 import base64
 from pydub import AudioSegment
@@ -5,7 +6,13 @@ from pydub.playback import play
 import io
 
 def text_to_speech_stream(text):
-    api_key = "AIzaSyC17dnNbnSO6WRa6ZNgwJDgfrCSUThqidc"
+    # La clave se lee del .env (GOOGLE_TTS_API_KEY). Nunca la escribas aqui:
+    # cualquiera que vea el repositorio la veria.
+    api_key = os.getenv("GOOGLE_TTS_API_KEY")
+    if not api_key:
+        print("Falta GOOGLE_TTS_API_KEY en el .env, no puedo hablar en voz alta.")
+        print("El robot diria: %s" % text)
+        return
     # Google Text-to-Speech API endpoint
     url = f"https://texttospeech.googleapis.com/v1/text:synthesize?key={api_key}"
 
@@ -13,7 +20,7 @@ def text_to_speech_stream(text):
     data = {
         "input": {"text": text},
         "voice": {
-            "languageCode": "en-US",  # Türkçe dil kodu
+            "languageCode": os.getenv("TTS_LANGUAGE", "es-ES"),
             "ssmlGender": "MALE"  # Erkek sesi
         },
         "audioConfig": {

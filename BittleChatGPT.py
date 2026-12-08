@@ -5,6 +5,11 @@ import time
 from speechtotextEn import listen_and_transcribe
 from Text2SpeechEn import text_to_speech_stream
 from ardSerial import *
+from frases_personalizadas import (
+    load_commands_text,
+    load_custom_commands,
+    match_custom_command,
+)
 import speech_recognition as sr
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -33,7 +38,7 @@ prompt = ChatPromptTemplate.from_messages(
     [
         (
             "system",
-            "Hi I am working on a programmable robot dog. I am developing a software to control this robot from remote. And also I want to chat with this dog. I will tell some sentences to this robot and you will answer me as a robot dog. Your name is Bittle. You will respond to my words as a robot dog and you will translate what I give as a sentence into the appropriate command according to the command set we have and give me the string command expression. I will give you the command list as json. Here I want you to talk to me and say the command that is appropriate for this file. On the one hand, you will tell me the correct command and on the other hand, you will say a sentence to chat with me. For example, when I say 'dude, let's jump', you will respond like 'of course I love jumping. The relevant command is:##ksit##'. Not in any other format. Write the command you find in the list as ##command##. For example, ##ksit##"
+            "Hi I am working on a programmable robot dog. I am developing a software to control this robot from remote. And also I want to chat with this dog. I will tell some sentences to this robot and you will answer me as a robot dog. Your name is Bittle. You will respond to my words as a robot dog and you will translate what I give as a sentence into the appropriate command according to the command set we have and give me the string command expression. I will give you the command list as json. Here I want you to talk to me and say the command that is appropriate for this file. On the one hand, you will tell me the correct command and on the other hand, you will say a sentence to chat with me. For example, when I say 'dude, let's jump', you will respond like 'of course I love jumping. The relevant command is:##ksit##'. Not in any other format. Write the command you find in the list as ##command##. For example, ##ksit##. Answer in Spanish, because my user speaks Spanish, but always keep the literal English phrase 'The relevant command is:' right before the ##command## part, because my program looks for that exact phrase."
         ),
         MessagesPlaceholder(variable_name="messages"),
     ]
@@ -49,15 +54,19 @@ response = with_message_history.invoke(
 )
 print(response.content)
 
-file_path = 'D:\\Petoi\\Commands.json'
-with open(file_path, 'r', encoding='utf-8') as file:
-    file_content = file.read()
+# Commands.json vive en este repositorio. Puedes apuntar a otro archivo
+# poniendo COMMANDS_FILE=... en el .env
+file_content = load_commands_text()
 
 user_input = "This is my dataset I mention." + file_content
 response = with_message_history.invoke(
     [HumanMessage(content=user_input)],
     config=config,
 )
+
+# Tus frases propias (FrasesPersonalizadas.json). Se comprueban antes de ChatGPT.
+custom_commands = load_custom_commands()
+print("Frases personalizadas cargadas: %d" % len(custom_commands))
 user_input="Hi buddy, you welcome. Tell me about yourself shortly."
 response = with_message_history.invoke(
     [HumanMessage(content=user_input)],
@@ -79,6 +88,16 @@ if __name__ == "__main__":
         user_input = listen_and_transcribe()
 
         if user_input:
+            # Primero tus comandos de voz personalizados: instantaneos y gratis.
+            hit = match_custom_command(user_input, custom_commands)
+            if hit:
+                print('Frase personalizada reconocida -> %s' % hit["comando"])
+                if hit.get("respuesta"):
+                    text_to_speech_stream(hit["respuesta"])
+                send(goodPorts, [hit["comando"], 1])
+                time.sleep(1)
+                continue
+
             response = with_message_history.invoke(
                 [HumanMessage(content=user_input)],
                 config=config,
