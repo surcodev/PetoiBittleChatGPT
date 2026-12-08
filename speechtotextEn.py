@@ -1,3 +1,4 @@
+import os
 import speech_recognition as sr
 from Text2SpeechEn import text_to_speech_stream
 
@@ -16,10 +17,13 @@ def listen_and_transcribe():
 
     try:
         # Google'ın ses tanıma API'si ile sesi metne çevir
-        text = recognizer.recognize_google(audio, language='en-EN')
+        # Idioma del microfono. Cambialo en el .env con SPEECH_LANGUAGE.
+        text = recognizer.recognize_google(
+            audio, language=os.getenv("SPEECH_LANGUAGE", "es-ES")
+        )
         return text
     except sr.UnknownValueError:
-        text="Sory I could not understand audio."
+        text = "Perdona, no te he entendido."
         return text
     except sr.RequestError:
         print("Servise was not found")

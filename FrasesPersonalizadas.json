@@ -1,0 +1,55 @@
+{
+  "_info": "Tus comandos de voz personalizados. Cada entrada es: lo que tu dices -> lo que hace el robot. Se comprueba ANTES de llamar a ChatGPT, asi que es instantaneo, gratis y siempre acierta. Edita, borra o agrega lo que quieras. 'frases' son varias formas de decir lo mismo; 'comando' es el token de Commands.json; 'respuesta' es lo que el robot dice en voz alta (opcional).",
+  "comandos": [
+    {
+      "frases": ["bittle a la carga", "ataca", "a la carga"],
+      "comando": "kwkF",
+      "respuesta": "A la carga!"
+    },
+    {
+      "frases": ["buenas noches", "hora de dormir", "a dormir"],
+      "comando": "kzz",
+      "respuesta": "Buenas noches, hasta manana."
+    },
+    {
+      "frases": ["saluda a la visita", "di hola", "saluda"],
+      "comando": "khi",
+      "respuesta": "Hola, encantado de conocerte."
+    },
+    {
+      "frases": ["hazte el muerto", "muerete"],
+      "comando": "krest",
+      "respuesta": "Me he muerto."
+    },
+    {
+      "frases": ["dame la patita", "dame la mano"],
+      "comando": "khsk",
+      "respuesta": "Aqui tienes mi patita."
+    },
+    {
+      "frases": ["presume un poco", "luce", "haz algo guay"],
+      "comando": "kshowOff",
+      "respuesta": "Mira lo que se hacer."
+    },
+    {
+      "frases": ["modo gimnasio", "haz flexiones", "entrena"],
+      "comando": "kpu1",
+      "respuesta": "Una, dos, tres. Que brazos."
+    },
+    {
+      "frases": ["baila para mi", "ponte a bailar", "baila"],
+      "comando": "kmw",
+      "respuesta": "Mirame bailar."
+    },
+    {
+      "frases": ["quieto", "para", "alto"],
+      "comando": "kbalance",
+      "respuesta": "Vale, me quedo quieto."
+    },
+    {
+      "frases": ["sientate", "sentado"],
+      "comando": "ksit",
+      "respuesta": "Sentado y esperando."
+    }
+  ]
+}
